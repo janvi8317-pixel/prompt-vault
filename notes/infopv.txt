@@ -1,0 +1,358 @@
+Project title: Prompt Vault
+tech : MERN
+
+1) role wise distibutions:
+_____________________________________________________
+Functionality		Visitor	User	Admin
+Home			✓	✓	✓
+About			✓	✓	✓
+Explore Public Prompts	✓	✓	✓
+Register		✓	–	–
+Login	   		✓	✓	✓
+Add Prompts		–	✓	✓
+Edit / Delete Prompts	–	Own	All
+Search Prompts		✓	✓	✓
+Favorites		–	✓	–
+Copy			Public	✓	✓
+Share			Public	✓	✓
+Manage Users		–	–	✓
+Manage Categories	–	–	✓
+Manage Tags		–	–	✓
+Contact Us		✓	✓	✓
+Profile			–	✓	✓
+_____________________________________________________________________________________
+
+
+2) MONGODB collections:
+ 
+
+Collection 1: Users
+
+Purpose: Stores registration details of users and admins.
+
+Field	        Data type	 Description
+_id		ObjectId	Unique user ID
+name		String		User name
+email		String		User email
+password	String		Hashed password
+phone		String		Phone number
+profileImage	String		Profile image
+role		String		Admin / User
+status		String		Active / Inactive
+createdAt	Date		Registration date
+updatedAt	Date		Last update date
+
+Ex:
+{
+  name: "janvi ",
+  email: "janvi@gmail.com",
+  password: "user123",
+  phone: "9876543210",
+  profileImage: "",
+  role: "user",
+  status: "active"
+}
+
+{
+  name: "bhavika ",
+  email: "bhavika@gmail.com",
+  password: "admin123",
+  phone: "9876543210",
+  profileImage: "",
+  role: "admin",
+  status: "active"
+}
+
+{
+  name: "khushi ",
+  email: "khushi@gmail.com",
+  password: "visitor123",
+  phone: "9876543210",
+  profileImage: "",
+  role: "visitor",
+  status: "active"
+}
+
+
+
+
+Collection 2: Prompts
+
+Purpose: Stores all prompts created by users.
+
+Field	        Data type	Description
+_id		ObjectId	Prompt ID
+userId		ObjectId	Prompt owner
+title		String		Prompt title
+description	String		Prompt details
+promptText	String		Actual AI prompt
+categoryId	ObjectId	Category reference
+tags		Array		Tag references
+visibility	String		Public / Private
+status		String		Active / Inactive
+isFeatured	Boolean		Featured prompt
+createdAt	Date		Creation date
+updatedAt	Date		Update date
+
+Ex:
+{
+  title: "HTML Website Prompt",
+  description: "Create a website using HTML",
+  promptText: "Create a responsive website...",
+  categoryId: "CATEGORY_ID",
+  tags: ["TAG_ID"],
+  visibility: "private",
+  status: "active",
+  isFeatured: false
+}
+
+
+Collection 3: Categories
+
+Purpose: Stores different categories for organizing prompts.
+
+Field	       Data type	Description
+_id		ObjectId	Category ID
+categoryName	String		Category name
+description	String		Category details
+image		String		Category image
+status		String		Active / Inactive
+createdAt	Date		Creation date
+updatedAt	Date		Update date
+
+Example:
+
+{
+  categoryName: "Programming",
+  description: "Programming related prompts",
+  image: "",
+  status: "active"
+}
+
+
+Collection 4: Tags
+
+Purpose: Stores tags used to organize prompts.
+
+Field	       Data type	Description
+_id		ObjectId	Tag ID
+tagName		String		Tag name
+description	String		Tag details
+status		String		Active / Inactive
+createdAt	Date		Creation date
+updatedAt	Date		Update date
+
+Example:
+
+{
+  tagName: "React.js",
+  description: "React programming prompts",
+  status: "active"
+}
+
+
+Collection 5: Favorites
+
+Purpose: Stores prompts marked as favorite by users.
+
+Field	       Data type	Description
+_id		ObjectId	Favorite ID
+userId		ObjectId	User ID
+promptId	ObjectId	Prompt ID
+createdAt	Date		Favorite date
+
+Example:
+{
+  userId: "USER_ID",
+  promptId: "PROMPT_ID"
+}
+
+
+Collection 6: Contacts
+
+Purpose: Stores messages submitted through the Contact Us page.
+
+Field	       Data type	Description
+_id		ObjectId	Contact ID
+name		String		Sender name
+email		String		Sender email
+subject		String		Message subject
+message		String		User message
+status		String		Pending / Replied / Closed
+reply		String		Admin reply
+createdAt	Date		Message date
+updatedAt	Date		Update date
+
+Example:
+{
+  name: "Rahul",
+  email: "rahul@gmail.com",
+  subject: "Website Feedback",
+  message: "I like your website",
+  status: "pending",
+  reply: ""
+}
+
+
+
+
+______________________________________________________________________________________________________-
+3) React :
+
+frontend:
+│
+├── public/
+│   ├── images/
+│   └── favicon.ico
+│
+├── src/
+│   │
+│   ├── assets/
+│   │   ├── images/
+│   │   ├── icons/
+│   │   └── logo.png
+│   │
+│   ├── components/
+│   │   ├── Navbar.jsx
+│   │   ├── Footer.jsx
+│   │   ├── Sidebar.jsx
+│   │   ├── Header.jsx
+│   │   ├── PromptCard.jsx
+│   │   ├── SearchBar.jsx
+│   │   └── ProtectedRoute.jsx
+│   │
+│   ├── layouts/
+│   │   ├── VisitorLayout.jsx
+│   │   ├── UserLayout.jsx
+│   │   └── AdminLayout.jsx
+│   │
+│   ├── pages/
+│   │   │
+│   │   ├── visitor/
+│   │   │   ├── Home.jsx
+│   │   │   ├── About.jsx
+│   │   │   ├── Contact.jsx
+│   │   │   ├── ExplorePrompts.jsx
+│   │   │   ├── Categories.jsx
+│   │   │   ├── PromptDetails.jsx
+│   │   │   ├── Login.jsx
+│   │   │   └── Register.jsx
+│   │   │
+│   │   ├── user/
+│   │   │   ├── UserDashboard.jsx
+│   │   │   ├── MyProfile.jsx
+│   │   │   ├── EditProfile.jsx
+│   │   │   ├── AddPrompt.jsx
+│   │   │   ├── MyPrompts.jsx
+│   │   │   ├── EditPrompt.jsx
+│   │   │   ├── Favorites.jsx
+│   │   │   ├── SearchPrompts.jsx
+│   │   │   ├── Comments.jsx
+│   │   │   
+│   │   │
+│   │   └── admin/
+│   │       ├── AdminDashboard.jsx
+│   │       ├── AdminProfile.jsx
+│   │       ├── ManageUsers.jsx
+│   │       ├── ManagePrompts.jsx
+│   │       ├── ManageCategories.jsx
+             |    ├── AddCategory.jsx
+│            |    ├── EditCategory.jsx
+│            |    └── ViewCategory.jsx
+             ├── ManageTags.jsx
+                   ├── AddTag.jsx
+                   ├── EditTag.jsx
+                   └── ViewTag.jsx
+│   │       
+│   │       
+│   │       
+│   │
+│   ├── services/
+│   │   └── api.js
+│   │
+│   ├── context/
+│   │   └── AuthContext.jsx
+│   │
+│   ├── hooks/
+│   │   └── useAuth.js
+│   │
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── index.css
+│
+├── package.json
+└── vite.config.js
+
+
+
+
+
+___________________________________________________________________________
+
+
+Backend Folder Structure:
+
+
+prompt-vault/
+│
+├── backend/
+│   │
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── userController.js
+│   │   ├── promptController.js
+│   │   ├── categoryController.js
+│   │   ├── tagController.js
+│   │   ├── favoriteController.js
+│   │   ├── contactController.js
+│   │   └── adminController.js
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Prompt.js
+│   │   ├── Category.js
+│   │   ├── Tag.js
+│   │   ├── Favorite.js
+│   │   └── Contact.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── userRoutes.js
+│   │   ├── promptRoutes.js
+│   │   ├── categoryRoutes.js
+│   │   ├── tagRoutes.js
+│   │   ├── favoriteRoutes.js
+│   │   ├── contactRoutes.js
+│   │   └── adminRoutes.js
+│   │
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   ├── adminMiddleware.js
+│   │   ├── errorMiddleware.js
+│   │   └── uploadMiddleware.js
+│   │
+│   ├── seeder/
+│   │   ├── userSeeder.js
+│   │   ├── categorySeeder.js
+│   │   ├── tagSeeder.js
+│   │   ├── promptSeeder.js
+│   │   ├── favoriteSeeder.js
+│   │   └── contactSeeder.js
+│   │
+│   ├── utils/
+│   │   ├── generateToken.js
+│   │   ├── responseHandler.js
+│   │   └── asyncHandler.js
+│   │
+│   ├── uploads/
+│   │   ├── profiles/
+│   │   └── categories/
+│   │
+│   ├── .env
+│   ├── .gitignore
+│   ├── package.json
+│   └── server.js
+│
