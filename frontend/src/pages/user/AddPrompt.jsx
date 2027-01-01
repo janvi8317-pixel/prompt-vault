@@ -1,0 +1,104 @@
+
+import React, { useState } from "react";
+import api from "../../services/api";
+
+function AddPrompt() {
+
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    content: "",
+    category: "",
+    visibility: "public"
+  });
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      await api("/prompts", {
+        method: "POST",
+        body: JSON.stringify(form)
+      });
+
+      alert("Prompt Added Successfully!");
+
+      setForm({
+        title: "",
+        description: "",
+        content: "",
+        category: "",
+        visibility: "public"
+      });
+
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
+  return (
+    <div>
+
+      <h1>Add New Prompt</h1>
+
+      <form onSubmit={handleSubmit}>
+
+        <input
+          name="title"
+          placeholder="Prompt Title"
+          value={form.title}
+          onChange={handleChange}
+          required
+        />
+
+        <textarea
+          name="description"
+          placeholder="Description"
+          value={form.description}
+          onChange={handleChange}
+          required
+        />
+
+        <textarea
+          name="content"
+          placeholder="Enter Prompt Content"
+          value={form.content}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          name="category"
+          placeholder="Category ID"
+          value={form.category}
+          onChange={handleChange}
+          required
+        />
+
+        <select
+          name="visibility"
+          value={form.visibility}
+          onChange={handleChange}
+        >
+          <option value="public">Public</option>
+          <option value="private">Private</option>
+        </select>
+
+        <button type="submit">
+          Add Prompt
+        </button>
+
+      </form>
+
+    </div>
+  );
+}
+
+export default AddPrompt;
