@@ -9,10 +9,10 @@ const {
     deleteTag
 } = require("../controllers/tagController");
 
-const { protect } = require("../middleware/authMiddleware");
+const { protect, optionalAuth } = require("../middleware/authMiddleware");
 const { adminOnly } = require("../middleware/adminMiddleware");
 
-router.get("/", getTags);
+router.get("/", optionalAuth, getTags);
 router.get("/:id", getTagById);
 
 router.post("/", protect, adminOnly, addTag);

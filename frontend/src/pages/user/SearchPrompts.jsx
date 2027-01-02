@@ -7,9 +7,15 @@ function SearchPrompts() {
 
   const [search, setSearch] = useState("");
   const [prompts, setPrompts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [searched, setSearched] = useState(false);
 
   const handleSearch = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
+    setSearched(true);
 
     try {
       const response = await api(
@@ -19,7 +25,9 @@ function SearchPrompts() {
       setPrompts(response.data.data || []);
 
     } catch (error) {
-      alert(error.message);
+      setError(error.response?.data?.message || "Unable to search prompts.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -27,6 +35,7 @@ function SearchPrompts() {
     <div>
 
       <h1>Search Prompts</h1>
+      {error && <p role="alert">{error}</p>}
 
       <form onSubmit={handleSearch}>
 
@@ -40,9 +49,10 @@ function SearchPrompts() {
 
       </form>
 
-      {prompts.map((prompt) => (
+      {loading ? <p>Searching prompts...</p> : prompts.map((prompt) => (
         <PromptCard key={prompt._id} prompt={prompt} />
       ))}
+      {!loading && searched && !error && prompts.length === 0 && <p>No prompts found.</p>}
 
     </div>
   );

@@ -29,9 +29,10 @@ const addCategory = asyncHandler(async (req, res) => {
 // GET ALL CATEGORIES
 const getCategories = asyncHandler(async (req, res) => {
 
-    const categories = await Category.find({
-        status: { $in: ["active", "Active"] }
-    });
+    const filter = req.user?.role === "admin" && req.query.activeOnly !== "true"
+        ? {}
+        : { status: { $in: ["active", "Active"] } };
+    const categories = await Category.find(filter).sort({ createdAt: -1 });
 
     res.json({
         count: categories.length,

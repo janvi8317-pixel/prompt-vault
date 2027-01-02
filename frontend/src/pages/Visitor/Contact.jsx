@@ -12,6 +12,7 @@ function Contact() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({
@@ -24,6 +25,7 @@ function Contact() {
     e.preventDefault();
     setError("");
     setSuccess("");
+    setLoading(true);
 
     try {
       await api.post("/contacts", form);
@@ -40,6 +42,8 @@ function Contact() {
       setError(
         err.response?.data?.message || "Unable to send message."
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -51,40 +55,12 @@ function Contact() {
       {success && <p className="form-success" role="status">{success}</p>}
 
       <form className="contact-form" onSubmit={handleSubmit}>
-        <input
-          name="name"
-          placeholder="Your Name"
-          value={form.name}
-          onChange={handleChange}
-          required
-        />
+        <div className="contact-field"><label htmlFor="contact-name">Name</label><input id="contact-name" name="name" autoComplete="name" placeholder="Your name" value={form.name} onChange={handleChange} maxLength={100} required /></div>
+        <div className="contact-field"><label htmlFor="contact-email">Email</label><input id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={handleChange} maxLength={254} required /></div>
+        <div className="contact-field contact-field-full"><label htmlFor="contact-subject">Subject</label><input id="contact-subject" name="subject" placeholder="How can we help?" value={form.subject} onChange={handleChange} maxLength={160} required /></div>
+        <div className="contact-field contact-field-full"><label htmlFor="contact-message">Message</label><textarea id="contact-message" name="message" placeholder="Tell us a little more..." value={form.message} onChange={handleChange} maxLength={2000} required /></div>
 
-        <input
-          name="email"
-          type="email"
-          placeholder="Your Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          name="subject"
-          placeholder="Subject"
-          value={form.subject}
-          onChange={handleChange}
-          required
-        />
-
-        <textarea
-          name="message"
-          placeholder="Your Message"
-          value={form.message}
-          onChange={handleChange}
-          required
-        />
-
-        <button type="submit">Send Message</button>
+        <button type="submit" disabled={loading}>{loading ? "Sending..." : "Send Message"}</button>
       </form>
     </div>
   );

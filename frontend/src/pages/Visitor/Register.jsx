@@ -15,6 +15,8 @@ function Register() {
   });
 
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({
@@ -26,6 +28,8 @@ function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setSuccess("");
+    setLoading(true);
 
     try {
       await api("/auth/register", {
@@ -33,12 +37,13 @@ function Register() {
         body: JSON.stringify(form)
       });
 
-      alert("Registration Successful!");
-
-      navigate("/login");
+      setSuccess("Registration successful. You can sign in now.");
+      navigate("/login", { state: { success: "Registration successful. You can sign in now." } });
 
     } catch (err) {
-      setError(err.message);
+      setError(err.response?.data?.message || "Unable to register. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -46,7 +51,8 @@ function Register() {
     <div className="auth-page">
       <div className="auth-heading"><span className="eyebrow">Join PromptVault</span><h1>Create your account</h1><p>Save the prompts you love and share your own.</p></div>
 
-      {error && <p>{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {success && <p className="form-success" role="status">{success}</p>}
 
       <form className="auth-form" onSubmit={handleSubmit}>
 
@@ -86,8 +92,8 @@ function Register() {
           required
         />
 
-        <button type="submit">
-          Register
+        <button type="submit" disabled={loading}>
+          {loading ? "Creating account..." : "Register"}
         </button>
 
       </form>

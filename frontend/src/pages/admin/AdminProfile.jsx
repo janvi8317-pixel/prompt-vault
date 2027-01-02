@@ -1,20 +1,18 @@
 
 import React from "react";
+import useAuth from "../../hooks/useAuth";
 
 function AdminProfile() {
-
-  const admin = JSON.parse(
-    localStorage.getItem("user") || "null"
-  );
+  const { user: admin } = useAuth();
 
   return (
     <div>
 
       <h1>Admin Profile</h1>
 
-      <p>Name: {admin?.name}</p>
+      <p>Name: {admin?.name || "Not available"}</p>
 
-      <p>Email: {admin?.email}</p>
+      <p>Email: {admin?.email || "Not available"}</p>
 
       <p>Role: {admin?.role}</p>
 

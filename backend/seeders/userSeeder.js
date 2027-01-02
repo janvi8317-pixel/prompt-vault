@@ -9,25 +9,25 @@ dotenv.config({ path: require("path").join(__dirname, "..", ".env") });
 
 const users = [
     {
-        name: "janvi",
-        email: "janvi@gmail.com",
-        password: "janvi123",
+        name: "Bhavika",
+        email: "bhavika@gmail.com",
+        password: "user1234",
         phone: "9925751055",
         profileImage: "",
         role: "user",
         status: "active"
     },
     {
-        name: "bhavika",
-        email: "bhavika@gmail.com",
-        password: "bhavika123",
+        name: "Janvi",
+        email: "janvi@gmail.com",
+        password: "admin123",
         phone: "9876543210",
         profileImage: "",
         role: "admin",
         status: "active"
     },
     {
-        name: "khushi",
+        name: "Khushi",
         email: "khushi@gmail.com",
         password: "khushi123",
         phone: "9876543210",

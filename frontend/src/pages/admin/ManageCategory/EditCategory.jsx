@@ -10,8 +10,10 @@ function EditCtegories() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
+  const [imageFile, setImageFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const fetchCategory = async () => {
@@ -35,15 +37,19 @@ function EditCtegories() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+    setMessage("");
 
     try {
+      const body = imageFile ? new FormData() : { categoryName: name, description, image };
+      if (imageFile) {
+        body.append("categoryName", name);
+        body.append("description", description);
+        body.append("image", imageFile);
+      }
       const response = await api(`/categories/${id}`, {
         method: "PUT",
-        body: JSON.stringify({
-          categoryName: name,
-          description,
-          image
-        })
+        data: body
       });
 
       setMessage(response.data.message || "Category updated successfully!");
@@ -53,7 +59,9 @@ function EditCtegories() {
       }, 1000);
 
     } catch (error) {
-      setMessage(error.message || "Unable to update category");
+      setMessage(error.response?.data?.message || "Unable to update category.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -95,8 +103,13 @@ function EditCtegories() {
           />
         </div>
 
-        <button type="submit">
-          Update Category
+        <div>
+          <label>Replace image</label>
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImageFile(event.target.files?.[0] || null)} />
+        </div>
+
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Saving..." : "Update Category"}
         </button>
 
         <button

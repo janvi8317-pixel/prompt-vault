@@ -5,6 +5,8 @@ import api from "../../services/api";
 function ManageUsers() {
 
   const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const getUsers = async () => {
@@ -12,7 +14,9 @@ function ManageUsers() {
         const response = await api("/admin/users");
         setUsers(response.data.data || []);
       } catch (error) {
-        alert(error.message);
+        setError(error.response?.data?.message || "Unable to load users.");
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -28,10 +32,10 @@ function ManageUsers() {
         method: "DELETE"
       });
 
-      setUsers(users.filter((user) => user._id !== id));
+      setUsers((current) => current.filter((user) => user._id !== id));
 
     } catch (error) {
-      alert(error.message);
+      setError(error.response?.data?.message || "Unable to delete user.");
     }
   };
 
@@ -52,26 +56,26 @@ function ManageUsers() {
     <div>
 
       <h1>Manage Users</h1>
+      {error && <p role="alert">{error}</p>}
 
-      {users.map((user) => (
-        <div key={user._id}>
-
-          <h3>{user.name}</h3>
-
-          <p>{user.email}</p>
-
-          <p>Role: {user.role}</p>
-          <p>Status: {user.status}</p>
-          <button type="button" onClick={() => toggleStatus(user)}>
-            {user.status === "active" ? "Deactivate" : "Activate"}
-          </button>
-
-          <button onClick={() => deleteUser(user._id)}>
-            Delete User
-          </button>
-
+      {loading ? <p>Loading users...</p> : users.length === 0 ? <p>No users found.</p> : (
+        <div className="table-container">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{users.map((user) => (
+              <tr key={user._id}>
+                <td>{user.name}</td><td>{user.email}</td><td>{user.role}</td><td>{user.status}</td>
+                <td>
+                  {user.role !== "admin" && <>
+                    <button type="button" onClick={() => toggleStatus(user)}>{user.status === "active" ? "Deactivate" : "Activate"}</button>
+                    <button type="button" onClick={() => deleteUser(user._id)}>Delete</button>
+                  </>}
+                </td>
+              </tr>
+            ))}</tbody>
+          </table>
         </div>
-      ))}
+      )}
 
     </div>
   );

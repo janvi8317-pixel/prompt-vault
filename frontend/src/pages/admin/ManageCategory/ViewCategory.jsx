@@ -1,27 +1,20 @@
 
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../../../services/api";
+import api, { getAssetUrl } from "../../../services/api";
 
 function ViewCategories() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
-  const fetchCategories = async () => {
-    try {
-      const response = await api("/categories");
-      setCategories(response.data.data || []);
-
-    } catch (error) {
-      setMessage(error.message || "Unable to load categories");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchCategories();
+    let active = true;
+    api.get("/categories")
+      .then((response) => { if (active) setCategories(response.data.data || []); })
+      .catch((error) => { if (active) setMessage(error.response?.data?.message || "Unable to load categories."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const handleDelete = async (id) => {
@@ -64,7 +57,7 @@ function ViewCategories() {
       {categories.length === 0 ? (
         <p>No categories found.</p>
       ) : (
-        <table border="1" cellPadding="10">
+        <div className="table-container"><table>
 
           <thead>
             <tr>
@@ -86,9 +79,7 @@ function ViewCategories() {
                   {category.image ? (
                     <img
                       src={
-                        category.image.startsWith("http")
-                          ? category.image
-                          : `${import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:5000"}${category.image}`
+                        getAssetUrl(category.image)
                       }
                       alt={category.categoryName}
                       width="60"
@@ -125,7 +116,7 @@ function ViewCategories() {
             ))}
           </tbody>
 
-        </table>
+        </table></div>
       )}
     </div>
   );

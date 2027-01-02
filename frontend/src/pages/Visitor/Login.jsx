@@ -1,12 +1,13 @@
 
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import api from "../../services/api";
 import useAuth from "../../hooks/useAuth";
 
 function Login() {
 
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const [form, setForm] = useState({
@@ -15,6 +16,8 @@ function Login() {
   });
 
   const [error, setError] = useState("");
+  const [notice] = useState(location.state?.success || "");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({
@@ -26,6 +29,7 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     try {
       const response = await api("/auth/login", {
@@ -45,7 +49,9 @@ function Login() {
       }
 
     } catch (err) {
-      setError(err.message);
+      setError(err.response?.data?.message || "Unable to sign in. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -53,7 +59,8 @@ function Login() {
     <div className="auth-page">
       <div className="auth-heading"><span className="eyebrow">Welcome back</span><h1>Sign in</h1><p>Pick up where your prompts left off.</p></div>
 
-      {error && <p>{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {notice && <p className="form-success" role="status">{notice}</p>}
 
       <form className="auth-form" onSubmit={handleSubmit}>
 
@@ -75,8 +82,8 @@ function Login() {
           required
         />
 
-        <button type="submit">
-          Login
+        <button type="submit" disabled={loading}>
+          {loading ? "Signing in..." : "Login"}
         </button>
 
       </form>

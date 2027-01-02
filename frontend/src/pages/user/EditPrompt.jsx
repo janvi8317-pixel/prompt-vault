@@ -13,8 +13,14 @@ function EditPrompt() {
     description: "",
     promptText: "",
     categoryId: "",
+  tags: [],
     visibility: "public"
   });
+const [categories, setCategories] = useState([]);
+const [tags, setTags] = useState([]);
+const [loading, setLoading] = useState(true);
+const [saving, setSaving] = useState(false);
+const [message, setMessage] = useState("");
 
   useEffect(() => {
     const getPrompt = async () => {
@@ -27,15 +33,22 @@ function EditPrompt() {
           description: prompt.description || "",
           promptText: prompt.promptText || "",
           categoryId: prompt.categoryId?._id || prompt.categoryId || "",
+          tags: (prompt.tags || []).map((tag) => (typeof tag === "object" ? tag._id : tag)),
           visibility: (prompt.visibility || "public").toLowerCase()
         });
 
       } catch (error) {
-        alert(error.message);
+        setMessage(error.response?.data?.message || "Unable to load prompt.");
       }
     };
 
-    getPrompt();
+    Promise.all([getPrompt(), api.get("/categories?activeOnly=true"), api.get("/tags?activeOnly=true")])
+      .then(([, categoryResponse, tagResponse]) => {
+        setCategories(categoryResponse.data.data || []);
+        setTags(tagResponse.data.data || []);
+      })
+      .catch((error) => setMessage(error.response?.data?.message || "Unable to load categories and tags."))
+      .finally(() => setLoading(false));
   }, [id]);
 
   const handleChange = (e) => {
@@ -47,18 +60,22 @@ function EditPrompt() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setMessage("");
 
     try {
       await api(`/prompts/${id}`, {
         method: "PUT",
-        body: JSON.stringify(form)
+        data: form
       });
 
-      alert("Prompt Updated Successfully!");
+      setMessage("Prompt updated successfully.");
       navigate("/user/my-prompts");
 
     } catch (error) {
-      alert(error.message);
+      setMessage(error.response?.data?.message || "Unable to update prompt.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -66,8 +83,10 @@ function EditPrompt() {
     <div>
 
       <h1>Edit Prompt</h1>
+      {message && <p role="status">{message}</p>}
+      {loading && <p>Loading prompt...</p>}
 
-      <form onSubmit={handleSubmit}>
+      {!loading && <form onSubmit={handleSubmit}>
 
         <input name="title" value={form.title}
           onChange={handleChange} required />
@@ -78,8 +97,15 @@ function EditPrompt() {
         <textarea name="promptText" value={form.promptText}
           onChange={handleChange} required />
 
-        <input name="categoryId" value={form.categoryId}
-          onChange={handleChange} required />
+        <select name="categoryId" value={form.categoryId} onChange={handleChange} required>
+          <option value="">Choose a category</option>
+          {categories.map((category) => <option key={category._id} value={category._id}>{category.categoryName}</option>)}
+        </select>
+
+        <label htmlFor="edit-prompt-tags">Tags</label>
+        <select id="edit-prompt-tags" name="tags" multiple value={form.tags} onChange={(event) => setForm((current) => ({ ...current, tags: Array.from(event.target.selectedOptions, (option) => option.value) }))}>
+          {tags.map((tag) => <option key={tag._id} value={tag._id}>{tag.tagName}</option>)}
+        </select>
 
         <select name="visibility" value={form.visibility}
           onChange={handleChange}>
@@ -87,9 +113,9 @@ function EditPrompt() {
           <option value="private">Private</option>
         </select>
 
-        <button type="submit">Update Prompt</button>
+        <button type="submit" disabled={saving}>{saving ? "Saving..." : "Update Prompt"}</button>
 
-      </form>
+      </form>}
 
     </div>
   );

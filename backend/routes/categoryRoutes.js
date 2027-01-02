@@ -9,11 +9,11 @@ const {
     deleteCategory
 } = require("../controllers/categoryController");
 
-const { protect } = require("../middleware/authMiddleware");
+const { protect, optionalAuth } = require("../middleware/authMiddleware");
 const { adminOnly } = require("../middleware/adminMiddleware");
 const { categoryUpload } = require("../middleware/uploadMiddleware");
 
-router.get("/", getCategories);
+router.get("/", optionalAuth, getCategories);
 router.get("/:id", getCategoryById);
 
 router.post(

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import useAuth from "../../hooks/useAuth";
+import { getAssetUrl } from "../../services/api";
 
 function EditProfile() {
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ function EditProfile() {
       navigate("/user/profile");
 
     } catch (error) {
-      setMessage(error.message || "Profile update failed");
+      setMessage(error.response?.data?.message || "Profile update failed.");
     } finally {
       setLoading(false);
     }
@@ -87,7 +88,7 @@ function EditProfile() {
         {savedUser.profileImage && (
           <div>
             <img
-              src={`${import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:5000"}${savedUser.profileImage}`}
+              src={getAssetUrl(savedUser.profileImage)}
               alt="Profile Preview"
               width="100"
               height="100"

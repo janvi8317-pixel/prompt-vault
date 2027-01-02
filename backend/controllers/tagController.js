@@ -28,9 +28,10 @@ const addTag = asyncHandler(async (req, res) => {
 // GET ALL TAGS
 const getTags = asyncHandler(async (req, res) => {
 
-    const tags = await Tag.find({
-        status: { $in: ["active", "Active"] }
-    });
+    const filter = req.user?.role === "admin" && req.query.activeOnly !== "true"
+        ? {}
+        : { status: { $in: ["active", "Active"] } };
+    const tags = await Tag.find(filter).sort({ createdAt: -1 });
 
     res.json({
         count: tags.length,

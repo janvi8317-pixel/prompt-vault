@@ -7,6 +7,7 @@ function Favorites() {
 
   const [favorites, setFavorites] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const getFavorites = async () => {
@@ -14,7 +15,9 @@ function Favorites() {
         const response = await api("/favorites");
         setFavorites(response.data.data || []);
       } catch (error) {
-        console.log(error.message);
+        setError(error.response?.data?.message || "Unable to load favorites.");
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -36,7 +39,7 @@ function Favorites() {
       <h1>My Favorite Prompts</h1>
       {error && <p role="alert">{error}</p>}
 
-      {favorites.length === 0 ? (
+      {loading ? <p>Loading favorites...</p> : favorites.length === 0 ? (
         <p>No Favorite Prompts Found.</p>
       ) : (
         favorites.map((favorite) => (

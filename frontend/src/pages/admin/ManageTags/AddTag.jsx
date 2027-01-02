@@ -9,9 +9,12 @@ function AddTags() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+    setMessage("");
 
     try {
       const response = await api("/tags", {
@@ -32,7 +35,9 @@ function AddTags() {
       }, 1000);
 
     } catch (error) {
-      setMessage(error.message || "Unable to add tag");
+      setMessage(error.response?.data?.message || "Unable to add tag.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -62,7 +67,7 @@ function AddTags() {
           />
         </div>
 
-        <button type="submit">Add Tag</button>
+        <button type="submit" disabled={submitting}>{submitting ? "Adding..." : "Add Tag"}</button>
 
         <button
           type="button"

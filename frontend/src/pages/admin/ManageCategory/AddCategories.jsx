@@ -9,19 +9,25 @@ function AddCategories() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
+  const [imageFile, setImageFile] = useState(null);
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+    setMessage("");
 
     try {
+      const body = imageFile ? new FormData() : { categoryName: name, description, image };
+      if (imageFile) {
+        body.append("categoryName", name);
+        body.append("description", description);
+        body.append("image", imageFile);
+      }
       const response = await api("/categories", {
         method: "POST",
-        body: JSON.stringify({
-          categoryName: name,
-          description,
-          image
-        })
+        data: body
       });
 
       setMessage(response.data.message || "Category added successfully!");
@@ -31,7 +37,9 @@ function AddCategories() {
       }, 1000);
 
     } catch (error) {
-      setMessage(error.message || "Unable to add category");
+      setMessage(error.response?.data?.message || "Unable to add category.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -72,8 +80,13 @@ function AddCategories() {
           />
         </div>
 
-        <button type="submit">
-          Add Category
+        <div>
+          <label>Or upload an image</label>
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImageFile(event.target.files?.[0] || null)} />
+        </div>
+
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Adding..." : "Add Category"}
         </button>
 
         <button

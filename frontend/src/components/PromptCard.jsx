@@ -1,56 +1,60 @@
-
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
-import { useState } from "react";
+import useAuth from "../hooks/useAuth";
 
 function PromptCard({ prompt = {} }) {
   const [message, setMessage] = useState("");
-  const handleCopy = () => {
-    const text = prompt.promptText || "";
+  const [savingFavorite, setSavingFavorite] = useState(false);
+  const { user } = useAuth();
+  const categoryName = prompt.categoryId?.categoryName || "Community prompt";
+  const tags = prompt.tags || [];
 
+  const handleCopy = async () => {
+    const text = prompt.promptText?.trim();
     if (!text) {
-      alert("No prompt text available!");
+      setMessage("This prompt does not have copyable text yet.");
       return;
     }
-
-    navigator.clipboard.writeText(text)
-      .then(() => alert("Prompt copied successfully!"))
-      .catch(() => alert("Unable to copy prompt."));
+    try {
+      await navigator.clipboard.writeText(text);
+      setMessage("Prompt copied to clipboard.");
+    } catch {
+      setMessage("Clipboard access is unavailable in this browser.");
+    }
   };
 
   const addFavorite = async () => {
+    setSavingFavorite(true);
+    setMessage("");
     try {
-      await api("/favorites", { method: "POST", data: { promptId: prompt._id } });
-      setMessage("Added to favorites");
+      await api.post("/favorites", { promptId: prompt._id });
+      setMessage("Added to favorites.");
     } catch (error) {
-      setMessage(error.response?.data?.message || "Unable to add favorite");
+      setMessage(error.response?.data?.message || "Unable to add favorite.");
+    } finally {
+      setSavingFavorite(false);
     }
   };
 
   return (
-    <div className="prompt-card">
-
+    <article className="prompt-card">
+      <div className="prompt-card-meta"><span>{categoryName}</span>{prompt.isFeatured && <span className="featured-badge">Featured</span>}</div>
       <h3>{prompt.title || "Untitled Prompt"}</h3>
-
       <p>{prompt.description || "No description available."}</p>
-      {prompt._id && <Link to={`/prompt/${prompt._id}`}>View prompt</Link>}
+      {prompt.promptText && <p className="prompt-preview">{prompt.promptText.length > 190 ? `${prompt.promptText.slice(0, 190).trimEnd()}…` : prompt.promptText}</p>}
 
-      <div className="prompt-card-tags">
-        {prompt.tags?.map((tag, index) => (
-          <span key={index}>
-            {typeof tag === "object" ? tag.tagName : tag}
-          </span>
-        ))}
+      {tags.length > 0 && <div className="prompt-card-tags" aria-label="Prompt tags">
+        {tags.map((tag, index) => <span key={tag?._id || `${tag}-${index}`}>{typeof tag === "object" ? tag.tagName : tag}</span>)}
+      </div>}
+
+      <div className="prompt-card-actions">
+        <button type="button" onClick={handleCopy}>Copy Prompt</button>
+        {prompt._id && <Link className="prompt-detail-btn" to={`/prompt/${prompt._id}`}>View Details</Link>}
+        {prompt._id && user && <button type="button" className="favorite-btn" disabled={savingFavorite} onClick={addFavorite}>{savingFavorite ? "Saving..." : "Save"}</button>}
       </div>
-
-      <button onClick={handleCopy}>
-        Copy Prompt
-      </button>
-      {prompt._id && localStorage.getItem("token") && <button type="button" onClick={addFavorite}>Add to favorites</button>}
-      {message && <small role="status">{message}</small>}
-
-    </div>
+      {message && <small className="prompt-card-message" role="status">{message}</small>}
+    </article>
   );
 }
 

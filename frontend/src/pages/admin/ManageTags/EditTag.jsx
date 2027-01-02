@@ -11,6 +11,7 @@ function EditTags() {
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const fetchTag = async () => {
@@ -22,7 +23,7 @@ function EditTags() {
         setDescription(tag.description || "");
 
       } catch (error) {
-        setMessage(error.message || "Unable to load tag");
+        setMessage(error.response?.data?.message || "Unable to load tag.");
       } finally {
         setLoading(false);
       }
@@ -33,6 +34,8 @@ function EditTags() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+    setMessage("");
 
     try {
       const response = await api(`/tags/${id}`, {
@@ -50,7 +53,9 @@ function EditTags() {
       }, 1000);
 
     } catch (error) {
-      setMessage(error.message || "Unable to update tag");
+      setMessage(error.response?.data?.message || "Unable to update tag.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -82,7 +87,7 @@ function EditTags() {
           />
         </div>
 
-        <button type="submit">Update Tag</button>
+        <button type="submit" disabled={submitting}>{submitting ? "Saving..." : "Update Tag"}</button>
 
         <button
           type="button"

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
+import { getAssetUrl } from "../../services/api";
 
 function MyProfile() {
   const { user } = useAuth();
@@ -10,7 +11,7 @@ function MyProfile() {
   return (
     <section>
       <h1>My Profile</h1>
-      {user.profileImage && <img src={`${import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:5000"}${user.profileImage}`} alt="Profile" width="100" />}
+      {user.profileImage && <img className="profile-image" src={getAssetUrl(user.profileImage)} alt={`${user.name}'s profile`} width="100" height="100" />}
       <p>Name: {user.name}</p>
       <p>Email: {user.email}</p>
       {user.phone && <p>Phone: {user.phone}</p>}

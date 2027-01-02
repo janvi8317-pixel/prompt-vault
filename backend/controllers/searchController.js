@@ -20,6 +20,7 @@ const searchPrompts = async (req, res) => {
       const safeKeyword = String(keyword).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       filter.$or = [
         { title: { $regex: safeKeyword, $options: "i" } },
+        { description: { $regex: safeKeyword, $options: "i" } },
         { promptText: { $regex: safeKeyword, $options: "i" } }
       ];
     }

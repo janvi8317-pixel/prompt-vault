@@ -1,9 +1,10 @@
 
-import React from "react";
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 
 function UserLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { logout } = useAuth();
 
@@ -16,35 +17,43 @@ function UserLayout() {
     <div className="user-layout">
 
       {/* Sidebar */}
-      <aside className="user-sidebar">
+      <aside className={`user-sidebar${menuOpen ? " menu-open" : ""}`}>
 
-        <h2>PromptVault</h2>
+        <div className="user-sidebar-heading">
+          <h2>PromptVault</h2>
+          <button className="layout-nav-toggle" type="button" aria-label={menuOpen ? "Close user navigation" : "Open user navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span /><span /><span /></button>
+        </div>
 
         <nav>
-          <ul>
+          <ul onClick={(event) => { if (event.target.closest("a")) setMenuOpen(false); }}>
+            <li><NavLink end to="/">Home</NavLink></li>
+            <li><NavLink to="/explore">Explore Prompts</NavLink></li>
+            <li><NavLink to="/categories">Categories</NavLink></li>
             <li>
-              <Link to="/user/dashboard">Dashboard</Link>
+              <NavLink to="/user/dashboard">Dashboard</NavLink>
             </li>
 
             <li>
-              <Link to="/user/add-prompt">Add Prompt</Link>
+              <NavLink to="/user/add-prompt">Add Prompt</NavLink>
+            </li>
+            <li><NavLink to="/share-prompt">Share Prompt</NavLink></li>
+
+            <li>
+              <NavLink to="/user/my-prompts">My Prompts</NavLink>
             </li>
 
             <li>
-              <Link to="/user/my-prompts">My Prompts</Link>
+              <NavLink to="/user/favorites">Favorites</NavLink>
             </li>
 
             <li>
-              <Link to="/user/favorites">Favorites</Link>
+              <NavLink to="/user/search">Search Prompts</NavLink>
             </li>
 
             <li>
-              <Link to="/user/search">Search Prompts</Link>
+              <NavLink to="/user/profile">Profile</NavLink>
             </li>
-
-            <li>
-              <Link to="/user/profile">My Profile</Link>
-            </li>
+            <li><NavLink to="/contact">Contact Us</NavLink></li>
           </ul>
         </nav>
 

@@ -19,13 +19,14 @@ function SearchBar() {
 
       <input
         type="text"
+        aria-label="Search public prompts"
         placeholder="Search AI prompts..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
       <button type="submit">
-        Search
+        Search prompts
       </button>
 
     </form>
