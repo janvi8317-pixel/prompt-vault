@@ -5,17 +5,14 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const path = require("path");
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, ".env") });
 
-const connectDB = require("./Config/db");
+const connectDB = require("./config/db");
 
 const { notFound, errorHandler } =
     require("./middleware/errorMiddleware");
 
 const app = express();
-
-// Database
-connectDB();
 
 // Middleware
 app.use(cors({
@@ -46,6 +43,7 @@ app.use("/api/prompts", require("./routes/promptRoutes"));
 app.use("/api/categories", require("./routes/categoryRoutes"));
 app.use("/api/tags", require("./routes/tagRoutes"));
 app.use("/api/favorites", require("./routes/favoriteRoutes"));
+app.use("/api/comments", require("./routes/commentRoutes"));
 app.use("/api/contacts", require("./routes/contactRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/search",require("./routes/searchRoutes"));
@@ -62,6 +60,11 @@ app.use(errorHandler);
 // Start Server
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+connectDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}).catch((error) => {
+    console.error("Database startup failed:", error.message);
+    process.exit(1);
 });

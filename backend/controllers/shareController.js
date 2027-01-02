@@ -7,13 +7,13 @@ const sharePrompt = async (req, res) => {
 
     const prompt = await Prompt.findById(id);
 
-    if (!prompt || prompt.status !== "active") {
+    if (!prompt || !["active", "Active"].includes(prompt.status)) {
       return res.status(404).json({
         message: "Prompt not found"
       });
     }
 
-    if (prompt.visibility !== "public") {
+    if (!["public", "Public"].includes(prompt.visibility)) {
       return res.status(403).json({
         message: "Only public prompts can be shared"
       });

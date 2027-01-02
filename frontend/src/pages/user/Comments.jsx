@@ -1,10 +1,12 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import api from "../../services/api";
+import { useSearchParams } from "react-router-dom";
 
 function Comments() {
+  const [searchParams] = useSearchParams();
   const [comments, setComments] = useState([]);
-  const [promptId, setPromptId] = useState("");
+  const [promptId, setPromptId] = useState(searchParams.get("promptId") || "");
   const [commentText, setCommentText] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -20,9 +22,8 @@ function Comments() {
       setLoading(true);
       setMessage("");
 
-      const data = await api(`/comments/${promptId}`);
-
-      setComments(data.comments || []);
+      const response = await api(`/comments/${promptId}`);
+      setComments(response.data.data || []);
     } catch (error) {
       setMessage(error.message || "Unable to load comments");
     } finally {
@@ -104,7 +105,7 @@ function Comments() {
       ) : comments.length > 0 ? (
         comments.map((item) => (
           <div key={item._id}>
-            <h3>{item.user?.name || "User"}</h3>
+            <h3>{item.userId?.name || "User"}</h3>
             <p>{item.comment}</p>
           </div>
         ))

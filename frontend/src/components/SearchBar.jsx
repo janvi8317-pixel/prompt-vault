@@ -1,15 +1,17 @@
 
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./SearchBar.css";
 
 function SearchBar() {
 
   const [search, setSearch] = useState("");
+  const navigate = useNavigate();
 
   const handleSearch = (e) => {
     e.preventDefault();
 
-    console.log("Search:", search);
+    navigate(`/explore?search=${encodeURIComponent(search.trim())}`);
   };
 
   return (

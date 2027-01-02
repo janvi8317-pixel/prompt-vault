@@ -12,11 +12,11 @@ function SearchPrompts() {
     e.preventDefault();
 
     try {
-      const data = await api(
-        `/prompts?search=${encodeURIComponent(search)}`
+      const response = await api(
+        `/prompts/search?keyword=${encodeURIComponent(search)}`
       );
 
-      setPrompts(data.prompts || []);
+      setPrompts(response.data.data || []);
 
     } catch (error) {
       alert(error.message);

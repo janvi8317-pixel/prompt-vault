@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../services/api";
+import api from "../../../services/api";
 
 function AddTags() {
   const navigate = useNavigate();
@@ -14,15 +14,15 @@ function AddTags() {
     e.preventDefault();
 
     try {
-      const data = await api("/tags", {
+      const response = await api("/tags", {
         method: "POST",
         body: JSON.stringify({
-          name,
+          tagName: name,
           description
         })
       });
 
-      setMessage(data.message || "Tag added successfully!");
+      setMessage(response.data.message || "Tag added successfully!");
 
       setName("");
       setDescription("");

@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import api from "../../services/api";
+import api from "../../../services/api";
 
 function EditTags() {
   const { id } = useParams();
@@ -15,11 +15,10 @@ function EditTags() {
   useEffect(() => {
     const fetchTag = async () => {
       try {
-        const data = await api(`/tags/${id}`);
+        const response = await api(`/tags/${id}`);
+        const tag = response.data.data;
 
-        const tag = data.tag || data;
-
-        setName(tag.name || "");
+        setName(tag.tagName || "");
         setDescription(tag.description || "");
 
       } catch (error) {
@@ -36,15 +35,15 @@ function EditTags() {
     e.preventDefault();
 
     try {
-      const data = await api(`/tags/${id}`, {
+      const response = await api(`/tags/${id}`, {
         method: "PUT",
         body: JSON.stringify({
-          name,
+          tagName: name,
           description
         })
       });
 
-      setMessage(data.message || "Tag updated successfully!");
+      setMessage(response.data.message || "Tag updated successfully!");
 
       setTimeout(() => {
         navigate("/admin/tags");

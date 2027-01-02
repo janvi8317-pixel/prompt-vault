@@ -1,30 +1,33 @@
 
 import React from "react";
-import "./Navbar.css";
+import { Link } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
+
 
 function Navbar() {
+  const { user, logout } = useAuth();
+  const workspace = user?.role === "admin" ? "/admin/dashboard" : "/user/dashboard";
   return (
     <nav className="navbar">
 
-      <div className="logo">
-        Prompt<span>Vault</span>
-      </div>
+      <Link to="/" className="logo" aria-label="Prompt Vault home">Prompt<span>Vault</span></Link>
 
       <ul className="nav-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="/about">About</a></li>
-        <li><a href="/explore">Explore Prompts</a></li>
-        <li><a href="/contact">Contact</a></li>
+        <li><Link to="/">Home</Link></li>
+        <li><Link to="/about">About</Link></li>
+        <li><Link to="/categories">Categories</Link></li>
+        <li><Link to="/explore">Explore Prompts</Link></li>
+        <li><Link to="/contact">Contact</Link></li>
       </ul>
 
       <div className="nav-buttons">
-        <a href="/login" className="login-btn">
-          Login
-        </a>
-
-        <a href="/register" className="register-btn">
-          Register
-        </a>
+        {user ? <>
+          <Link to={workspace} className="login-btn">Workspace</Link>
+          <button type="button" className="nav-logout" onClick={logout}>Log out</button>
+        </> : <>
+          <Link to="/login" className="login-btn">login</Link>
+          <Link to="/register" className="register-btn">Register</Link>
+        </>}
       </div>
 
     </nav>

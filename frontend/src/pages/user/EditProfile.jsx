@@ -2,17 +2,17 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import useAuth from "../../hooks/useAuth";
 
 function EditProfile() {
   const navigate = useNavigate();
+  const { updateUser } = useAuth();
 
   const savedUser = JSON.parse(localStorage.getItem("user")) || {};
 
   const [name, setName] = useState(savedUser.name || "");
   const [email, setEmail] = useState(savedUser.email || "");
-  const [profileImage, setProfileImage] = useState(
-    savedUser.profileImage || ""
-  );
+  const [profileImage, setProfileImage] = useState(null);
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -24,23 +24,12 @@ function EditProfile() {
       setLoading(true);
       setMessage("");
 
-      const data = await api("/users/profile", {
-        method: "PUT",
-        body: JSON.stringify({
-          name,
-          email,
-          profileImage
-        })
-      });
-
-      const updatedUser = data.user || {
-        ...savedUser,
-        name,
-        email,
-        profileImage
-      };
-
-      localStorage.setItem("user", JSON.stringify(updatedUser));
+      const body = new FormData();
+      body.append("name", name);
+      body.append("email", email);
+      if (profileImage) body.append("profileImage", profileImage);
+      const response = await api("/users/profile", { method: "PUT", data: body });
+      updateUser({ ...savedUser, ...response.data.data });
 
       setMessage("Profile updated successfully!");
 
@@ -86,20 +75,19 @@ function EditProfile() {
         </div>
 
         <div>
-          <label>Profile Image URL</label>
+          <label>Profile Image</label>
 
           <input
-            type="text"
-            placeholder="Enter image URL"
-            value={profileImage}
-            onChange={(e) => setProfileImage(e.target.value)}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => setProfileImage(e.target.files?.[0] || null)}
           />
         </div>
 
-        {profileImage && (
+        {savedUser.profileImage && (
           <div>
             <img
-              src={profileImage}
+              src={`${import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:5000"}${savedUser.profileImage}`}
               alt="Profile Preview"
               width="100"
               height="100"

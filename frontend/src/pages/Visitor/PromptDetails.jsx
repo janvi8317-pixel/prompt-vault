@@ -1,7 +1,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import api from "../services/api";
+import { Link } from "react-router-dom";
+import api from "../../services/api";
 
 function PromptDetails() {
 
@@ -14,9 +15,9 @@ function PromptDetails() {
     const getPrompt = async () => {
       try {
         const data = await api(`/prompts/${id}`);
-        setPrompt(data.prompt);
+        setPrompt(data.data);
       } catch (error) {
-        console.log(error.message);
+        console.error(error.message);
       } finally {
         setLoading(false);
       }
@@ -30,7 +31,7 @@ function PromptDetails() {
   if (!prompt) return <p>Prompt not found.</p>;
 
   return (
-    <div>
+    <article className="prompt-details">
 
       <h1>{prompt.title}</h1>
 
@@ -38,18 +39,21 @@ function PromptDetails() {
 
       <h3>Prompt Content</h3>
 
-      <p>{prompt.content}</p>
+      <p>{prompt.promptText}</p>
 
       <button
         onClick={() => {
-          navigator.clipboard.writeText(prompt.content || "");
+          navigator.clipboard.writeText(prompt.promptText || "");
           alert("Prompt copied!");
         }}
       >
         Copy Prompt
       </button>
+      {localStorage.getItem("token") && (
+        <Link to={`/user/comments?promptId=${prompt._id}`}>View comments</Link>
+      )}
 
-    </div>
+    </article>
   );
 }
 

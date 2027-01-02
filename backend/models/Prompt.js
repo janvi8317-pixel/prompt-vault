@@ -36,14 +36,14 @@ const promptSchema = new mongoose.Schema({
 
     visibility: {
         type: String,
-        enum: ["Public", "Private"],
-        default: "Public"
+        enum: ["public", "private", "Public", "Private"],
+        default: "public"
     },
 
     status: {
         type: String,
-        enum: ["Active", "Inactive"],
-        default: "Active"
+        enum: ["active", "inactive", "Active", "Inactive"],
+        default: "active"
     },
 
     isFeatured: {

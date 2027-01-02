@@ -1,47 +1,21 @@
-
-import React, { useState } from "react";
+import React from "react";
+import { Link } from "react-router-dom";
+import useAuth from "../../hooks/useAuth";
 
 function MyProfile() {
+  const { user } = useAuth();
 
-  const user = JSON.parse(
-    localStorage.getItem("user") || "null"
-  );
-
-  const [name, setName] = useState(user?.name || "");
-
-  const updateProfile = () => {
-    const updatedUser = {
-      ...user,
-      name
-    };
-
-    localStorage.setItem(
-      "user",
-      JSON.stringify(updatedUser)
-    );
-
-    alert("Local profile updated. Connect profile API to save permanently.");
-  };
+  if (!user) return <p>Please sign in to view your profile.</p>;
 
   return (
-    <div>
-
+    <section>
       <h1>My Profile</h1>
-
-      <p>Email: {user?.email}</p>
-
-      <label>Name</label>
-
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-
-      <button onClick={updateProfile}>
-        Update Profile
-      </button>
-
-    </div>
+      {user.profileImage && <img src={`${import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:5000"}${user.profileImage}`} alt="Profile" width="100" />}
+      <p>Name: {user.name}</p>
+      <p>Email: {user.email}</p>
+      {user.phone && <p>Phone: {user.phone}</p>}
+      <Link to="/user/edit-profile">Edit Profile</Link>
+    </section>
   );
 }
 

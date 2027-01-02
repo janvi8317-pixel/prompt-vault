@@ -34,12 +34,14 @@ import Favorites from "./pages/user/Favorites";
 import SearchPrompts from "./pages/user/SearchPrompts";
 import Comments from "./pages/user/Comments";
 import SharePrompt from "./pages/user/SharePrompt";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 // Admin Pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminProfile from "./pages/admin/AdminProfile";
 import ManageUsers from "./pages/admin/ManageUsers";
 import ManagePrompts from "./pages/admin/ManagePrompts";
+import AdminMessages from "./pages/admin/AdminMessages";
 
 // Category Pages
 import AddCategory from "./pages/admin/ManageCategory/AddCategories";
@@ -69,6 +71,7 @@ function App() {
         </Route>
 
         {/* User Routes */}
+        <Route element={<ProtectedRoute allowedRoles={["user", "admin"]} />}>
         <Route element={<UserLayout />}>
           <Route path="/user/dashboard" element={<UserDashboard />} />
           <Route path="/user/profile" element={<MyProfile />} />
@@ -81,13 +84,16 @@ function App() {
           <Route path="/user/comments" element={<Comments />} />
           <Route path="/share-prompt" element={<SharePrompt />} />
         </Route>
+        </Route>
 
         {/* Admin Routes */}
+        <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/profile" element={<AdminProfile />} />
           <Route path="/admin/users" element={<ManageUsers />} />
           <Route path="/admin/prompts" element={<ManagePrompts />} />
+          <Route path="/admin/messages" element={<AdminMessages />} />
 
           {/* Category Routes */}
           <Route path="/admin/categories" element={<ViewCategory />} />
@@ -100,6 +106,9 @@ function App() {
           <Route path="/admin/tags/edit/:id" element={<EditTag />} />
 
         </Route>
+        </Route>
+
+        <Route path="*" element={<h1>Page not found</h1>} />
 
       </Routes>
     </BrowserRouter>

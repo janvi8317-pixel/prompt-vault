@@ -1,11 +1,13 @@
 
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import api from "../services/api";
+import api from "../../services/api";
+import useAuth from "../../hooks/useAuth";
 
 function Login() {
 
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [form, setForm] = useState({
     email: "",
@@ -26,22 +28,20 @@ function Login() {
     setError("");
 
     try {
-      const data = await api("/auth/login", {
+      const response = await api("/auth/login", {
         method: "POST",
         body: JSON.stringify(form)
       });
+      const data = response.data;
 
-      localStorage.setItem("token", data.token);
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
-      );
+      login(data.user, data.token);
 
       if (data.user.role === "admin") {
         navigate("/admin/dashboard");
-      } else {
+      } else if (data.user.role === "user") {
         navigate("/user/dashboard");
+      } else {
+        navigate("/");
       }
 
     } catch (err) {
@@ -50,13 +50,12 @@ function Login() {
   };
 
   return (
-    <div>
-
-      <h1>Login</h1>
+    <div className="auth-page">
+      <div className="auth-heading"><span className="eyebrow">Welcome back</span><h1>Sign in</h1><p>Pick up where your prompts left off.</p></div>
 
       {error && <p>{error}</p>}
 
-      <form onSubmit={handleSubmit}>
+      <form className="auth-form" onSubmit={handleSubmit}>
 
         <input
           type="email"
@@ -82,7 +81,7 @@ function Login() {
 
       </form>
 
-      <p>
+      <p className="auth-switch">
         Don't have an account?
         <Link to="/register"> Register</Link>
       </p>

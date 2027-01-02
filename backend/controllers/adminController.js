@@ -15,15 +15,15 @@ const getDashboard = asyncHandler(async (req, res) => {
     const prompts = await Prompt.countDocuments();
 
     const categories = await Category.countDocuments({
-        status: "active"
+        status: { $in: ["active", "Active"] }
     });
 
     const tags = await Tag.countDocuments({
-        status: "active"
+        status: { $in: ["active", "Active"] }
     });
 
     const contacts = await Contact.countDocuments({
-        status: "pending"
+        status: { $in: ["pending", "Pending"] }
     });
 
     res.json({
@@ -121,9 +121,14 @@ const deleteUser = asyncHandler(async (req, res) => {
         });
     }
 
-    await user.deleteOne();
-
-    await Prompt.deleteMany({ userId: user._id });
+    const prompts = await Prompt.find({ userId: user._id }).select("_id");
+    const promptIds = prompts.map((prompt) => prompt._id);
+    await Promise.all([
+        user.deleteOne(),
+        Prompt.deleteMany({ userId: user._id }),
+        require("../models/Favorite").deleteMany({ $or: [{ userId: user._id }, { promptId: { $in: promptIds } }] }),
+        require("../models/Comment").deleteMany({ $or: [{ userId: user._id }, { promptId: { $in: promptIds } }] })
+    ]);
 
     res.json({
         message: "User and their prompts deleted"

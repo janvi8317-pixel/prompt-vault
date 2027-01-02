@@ -10,7 +10,7 @@ const VisitorLayout = () => {
         <>
             <Navbar />
 
-            <main>
+            <main className="visitor-main">
                 <Outlet />
             </main>
 

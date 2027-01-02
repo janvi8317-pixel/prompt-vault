@@ -11,15 +11,16 @@ const searchPrompts = async (req, res) => {
     } = req.query;
 
     const filter = {
-      status: "active",
-      visibility: "public"
+      status: { $in: ["active", "Active"] },
+      visibility: { $in: ["public", "Public"] }
     };
 
     // Search by Title or Prompt Text
     if (keyword) {
+      const safeKeyword = String(keyword).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       filter.$or = [
-        { title: { $regex: keyword, $options: "i" } },
-        { promptText: { $regex: keyword, $options: "i" } }
+        { title: { $regex: safeKeyword, $options: "i" } },
+        { promptText: { $regex: safeKeyword, $options: "i" } }
       ];
     }
 
@@ -30,21 +31,20 @@ const searchPrompts = async (req, res) => {
 
     // Filter by Tag
     if (tag) {
-      filter.tags = {
-        $regex: tag,
-        $options: "i"
-      };
+      filter.tags = tag;
     }
 
     const prompts = await Prompt.find(filter)
       .populate("userId", "name")
       .populate("categoryId", "categoryName")
+      .populate("tags", "tagName")
       .sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
       count: prompts.length,
-      prompts
+      prompts,
+      data: prompts
     });
 
   } catch (error) {

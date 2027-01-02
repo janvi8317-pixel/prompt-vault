@@ -1,9 +1,9 @@
 
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") });
 
 const mongoose = require("mongoose");
 
-const connectDB = require("../Config/db");
+const connectDB = require("../config/db");
 const Prompt = require("../models/Prompt");
 const User = require("../models/User");
 const Category = require("../models/Category");
@@ -43,8 +43,8 @@ const promptSeeder = async () => {
                 promptText: "Explain JavaScript variables, data types and functions with simple examples.",
                 categoryId: categories[0]._id,
                 tags: [tags[0]._id, tags[1]._id],
-                visibility: "Public",
-                status: "Active",
+                visibility: "public",
+                status: "active",
                 isFeatured: true
             },
             {
@@ -54,8 +54,8 @@ const promptSeeder = async () => {
                 promptText: "Explain React components, props and state with beginner friendly examples.",
                 categoryId: categories[1]._id,
                 tags: [tags[1]._id, tags[0]._id],
-                visibility: "Public",
-                status: "Active",
+                visibility: "public",
+                status: "active",
                 isFeatured: true
             },
             {
@@ -65,8 +65,8 @@ const promptSeeder = async () => {
                 promptText: "Explain MongoDB collections, documents and CRUD operations with examples.",
                 categoryId: categories[0]._id,
                 tags: [tags[3]._id],
-                visibility: "Private",
-                status: "Active",
+                visibility: "private",
+                status: "active",
                 isFeatured: false
             },
             {
@@ -76,8 +76,8 @@ const promptSeeder = async () => {
                 promptText: "Create a responsive website using HTML and CSS with a navigation bar and footer.",
                 categoryId: categories[1]._id,
                 tags: [tags[4]._id, tags[5]._id],
-                visibility: "Public",
-                status: "Active",
+                visibility: "public",
+                status: "active",
                 isFeatured: false
             },
             {
@@ -87,8 +87,8 @@ const promptSeeder = async () => {
                 promptText: "Explain Python loops, functions and lists with easy examples.",
                 categoryId: categories[0]._id,
                 tags: [tags[6]._id],
-                visibility: "Private",
-                status: "Inactive",
+                visibility: "private",
+                status: "inactive",
                 isFeatured: false
             }
         ]);

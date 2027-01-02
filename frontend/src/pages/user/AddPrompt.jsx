@@ -7,8 +7,8 @@ function AddPrompt() {
   const [form, setForm] = useState({
     title: "",
     description: "",
-    content: "",
-    category: "",
+    promptText: "",
+    categoryId: "",
     visibility: "public"
   });
 
@@ -33,8 +33,8 @@ function AddPrompt() {
       setForm({
         title: "",
         description: "",
-        content: "",
-        category: "",
+        promptText: "",
+        categoryId: "",
         visibility: "public"
       });
 
@@ -67,17 +67,17 @@ function AddPrompt() {
         />
 
         <textarea
-          name="content"
+          name="promptText"
           placeholder="Enter Prompt Content"
-          value={form.content}
+          value={form.promptText}
           onChange={handleChange}
           required
         />
 
         <input
-          name="category"
+          name="categoryId"
           placeholder="Category ID"
-          value={form.category}
+          value={form.categoryId}
           onChange={handleChange}
           required
         />

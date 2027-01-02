@@ -1,26 +1,20 @@
 
-import { createContext, useState, useEffect } from "react";
-
-export const AuthContext = createContext();
+import { useState } from "react";
+import AuthContext from "./AuthContextValue";
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+  const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("user");
-
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch {
-        localStorage.removeItem("user");
-        localStorage.removeItem("token");
-      }
+    if (!savedUser) return null;
+    try {
+      return JSON.parse(savedUser);
+    } catch {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      return null;
     }
-
-    setLoading(false);
-  }, []);
+  });
+  const loading = false;
 
   const login = (userData, token) => {
     localStorage.setItem("token", token);
@@ -34,9 +28,14 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateUser = (userData) => {
+    localStorage.setItem("user", JSON.stringify(userData));
+    setUser(userData);
+  };
+
   return (
     <AuthContext.Provider
-      value={{ user, login, logout, loading }}
+      value={{ user, login, logout, updateUser, loading }}
     >
       {children}
     </AuthContext.Provider>

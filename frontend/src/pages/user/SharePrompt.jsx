@@ -1,7 +1,7 @@
 
 
 import React, { useState } from "react";
-import axios from "axios";
+import api from "../../services/api";
 
 const SharePrompt = () => {
 
@@ -9,7 +9,7 @@ const SharePrompt = () => {
         title: "",
         description: "",
         promptText: "",
-        category: "",
+        categoryId: "",
         tags: "",
         visibility: "public"
     });
@@ -27,22 +27,13 @@ const SharePrompt = () => {
         e.preventDefault();
 
         try {
-            const token = localStorage.getItem("token");
-
-            const response = await axios.post(
-                "http://localhost:5000/api/prompts",
-                {
+            const response = await api("/prompts", {
+                method: "POST",
+                body: JSON.stringify({
                     ...formData,
-                    tags: formData.tags
-                        .split(",")
-                        .map(tag => tag.trim())
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+                    tags: formData.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
+                })
+            });
 
             setMessage(response.data.message || "Prompt shared successfully!");
 
@@ -50,7 +41,7 @@ const SharePrompt = () => {
                 title: "",
                 description: "",
                 promptText: "",
-                category: "",
+                categoryId: "",
                 tags: "",
                 visibility: "public"
             });
@@ -108,10 +99,10 @@ const SharePrompt = () => {
                     <label>Category</label>
                     <input
                         type="text"
-                        name="category"
-                        value={formData.category}
+                        name="categoryId"
+                        value={formData.categoryId}
                         onChange={handleChange}
-                        placeholder="Enter category"
+                        placeholder="Enter category ID"
                         required
                     />
                 </div>
@@ -123,7 +114,7 @@ const SharePrompt = () => {
                         name="tags"
                         value={formData.tags}
                         onChange={handleChange}
-                        placeholder="AI, ChatGPT, Coding"
+                        placeholder="Comma separated tag IDs"
                     />
                 </div>
 

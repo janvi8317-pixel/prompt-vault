@@ -9,18 +9,18 @@ const categorySchema = new mongoose.Schema({
 
     description: {
         type: String,
-        required: true
+        default: ""
     },
 
     image: {
         type: String,
-        required: true
+        default: ""
     },
 
     status: {
         type: String,
-        enum: ["Active", "Inactive"],
-        default: "Active"
+        enum: ["active", "inactive", "Active", "Inactive"],
+        default: "active"
     },
 
     createdAt: {

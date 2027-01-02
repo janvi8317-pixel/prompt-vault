@@ -12,7 +12,7 @@ const {
     getAllPrompts
 } = require("../controllers/promptController");
 
-const { protect } = require("../middleware/authMiddleware");
+const { protect, optionalAuth } = require("../middleware/authMiddleware");
 const { adminOnly } = require("../middleware/adminMiddleware");
 
 // Public APIs
@@ -27,7 +27,7 @@ router.get("/my-prompts", protect, getMyPrompts);
 router.get("/admin/all", protect, adminOnly, getAllPrompts);
 
 // Single prompt
-router.get("/:id", getPromptById);
+router.get("/:id", optionalAuth, getPromptById);
 router.put("/:id", protect, updatePrompt);
 router.delete("/:id", protect, deletePrompt);
 

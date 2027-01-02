@@ -9,8 +9,8 @@ const addFavorite = asyncHandler(async (req, res) => {
 
     const prompt = await Prompt.findOne({
         _id: promptId,
-        visibility: "public",
-        status: "active"
+        visibility: { $in: ["public", "Public"] },
+        status: { $in: ["active", "Active"] }
     });
 
     if (!prompt) {

@@ -11,23 +11,23 @@ function EditPrompt() {
   const [form, setForm] = useState({
     title: "",
     description: "",
-    content: "",
-    category: "",
+    promptText: "",
+    categoryId: "",
     visibility: "public"
   });
 
   useEffect(() => {
     const getPrompt = async () => {
       try {
-        const data = await api(`/prompts/${id}`);
-        const prompt = data.prompt;
+        const response = await api(`/prompts/${id}`);
+        const prompt = response.data.data;
 
         setForm({
           title: prompt.title || "",
           description: prompt.description || "",
-          content: prompt.content || "",
-          category: prompt.category?._id || prompt.category || "",
-          visibility: prompt.visibility || "public"
+          promptText: prompt.promptText || "",
+          categoryId: prompt.categoryId?._id || prompt.categoryId || "",
+          visibility: (prompt.visibility || "public").toLowerCase()
         });
 
       } catch (error) {
@@ -75,11 +75,11 @@ function EditPrompt() {
         <textarea name="description" value={form.description}
           onChange={handleChange} required />
 
-        <textarea name="content" value={form.content}
+        <textarea name="promptText" value={form.promptText}
           onChange={handleChange} required />
 
-        <input name="category" value={form.category}
-          onChange={handleChange} />
+        <input name="categoryId" value={form.categoryId}
+          onChange={handleChange} required />
 
         <select name="visibility" value={form.visibility}
           onChange={handleChange}>

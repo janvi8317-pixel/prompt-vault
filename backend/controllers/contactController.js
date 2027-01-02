@@ -11,6 +11,10 @@ const createContact = asyncHandler(async (req, res) => {
         message
     } = req.body;
 
+    if (!name?.trim() || !email?.trim() || !subject?.trim() || !message?.trim()) {
+        return res.status(400).json({ message: "Name, email, subject, and message are required" });
+    }
+
     const contact = await Contact.create({
         name,
         email,

@@ -4,7 +4,7 @@ const asyncHandler = require("../utils/asyncHandler");
 // ADD TAG
 const addTag = asyncHandler(async (req, res) => {
 
-    const { tagName, description } = req.body;
+    const { tagName, description = "" } = req.body;
 
     const exists = await Tag.findOne({ tagName });
 
@@ -29,7 +29,7 @@ const addTag = asyncHandler(async (req, res) => {
 const getTags = asyncHandler(async (req, res) => {
 
     const tags = await Tag.find({
-        status: "active"
+        status: { $in: ["active", "Active"] }
     });
 
     res.json({

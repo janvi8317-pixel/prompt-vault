@@ -21,4 +21,6 @@ const favoriteSchema = new mongoose.Schema({
     }
 });
 
+favoriteSchema.index({ userId: 1, promptId: 1 }, { unique: true });
+
 module.exports = mongoose.model("Favorite", favoriteSchema);

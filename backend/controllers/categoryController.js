@@ -17,9 +17,7 @@ const addCategory = asyncHandler(async (req, res) => {
     const category = await Category.create({
         categoryName,
         description,
-        image: req.file
-            ? `/uploads/categories/${req.file.filename}`
-            : ""
+        image: req.file ? `/uploads/categories/${req.file.filename}` : (req.body.image || "")
     });
 
     res.status(201).json({
@@ -32,7 +30,7 @@ const addCategory = asyncHandler(async (req, res) => {
 const getCategories = asyncHandler(async (req, res) => {
 
     const categories = await Category.find({
-        status: "active"
+        status: { $in: ["active", "Active"] }
     });
 
     res.json({
@@ -80,6 +78,8 @@ const updateCategory = asyncHandler(async (req, res) => {
 
     if (req.file) {
         category.image = `/uploads/categories/${req.file.filename}`;
+    } else if (req.body.image !== undefined) {
+        category.image = req.body.image;
     }
 
     await category.save();

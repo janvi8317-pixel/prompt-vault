@@ -1,43 +1,28 @@
-
 import React from "react";
-import "./Footer.css";
+import { Link } from "react-router-dom";
 
 function Footer() {
   return (
     <footer className="footer">
-
       <div className="footer-content">
-
         <div>
-          <h2>PromptVault</h2>
-          <p>
-            Discover, Create and Share AI Prompts.
-          </p>
+          <Link to="/" className="logo footer-logo">Prompt<span>Vault</span></Link>
+          <p>A home for prompts that make good ideas easier to bring to life.</p>
         </div>
-
         <div>
-          <h3>Quick Links</h3>
-          <a href="/">Home</a>
-          <a href="/about">About</a>
-          <a href="/explore">Explore Prompts</a>
-          <a href="/contact">Contact</a>
+          <h3>Explore</h3>
+          <Link to="/explore">Prompt library</Link>
+          <Link to="/categories">Categories</Link>
+          <Link to="/about">About us</Link>
+          <Link to="/contact">Contact</Link>
         </div>
-
         <div>
-          <h3>Follow Us</h3>
-          <p>Instagram</p>
-          <p>LinkedIn</p>
-          <p>Facebook</p>
+          <h3>Your workspace</h3>
+          <Link to="/login">Sign in</Link>
+          <Link to="/register">Create an account</Link>
         </div>
-
       </div>
-
-      <div className="footer-bottom">
-        <p>
-          © 2026 PromptVault. All Rights Reserved.
-        </p>
-      </div>
-
+      <div className="footer-bottom"><p>© 2027 PromptVault. All rights reserved.</p></div>
     </footer>
   );
 }

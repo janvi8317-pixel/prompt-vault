@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import api from "../../services/api";
+import api from "../../../services/api";
 
 function EditCtegories() {
   const { id } = useParams();
@@ -16,11 +16,10 @@ function EditCtegories() {
   useEffect(() => {
     const fetchCategory = async () => {
       try {
-        const data = await api(`/categories/${id}`);
+        const response = await api(`/categories/${id}`);
+        const category = response.data.data;
 
-        const category = data.category || data;
-
-        setName(category.name || "");
+        setName(category.categoryName || "");
         setDescription(category.description || "");
         setImage(category.image || "");
 
@@ -38,16 +37,16 @@ function EditCtegories() {
     e.preventDefault();
 
     try {
-      const data = await api(`/categories/${id}`, {
+      const response = await api(`/categories/${id}`, {
         method: "PUT",
         body: JSON.stringify({
-          name,
+          categoryName: name,
           description,
           image
         })
       });
 
-      setMessage(data.message || "Category updated successfully!");
+      setMessage(response.data.message || "Category updated successfully!");
 
       setTimeout(() => {
         navigate("/admin/categories");
@@ -83,6 +82,7 @@ function EditCtegories() {
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            required
           />
         </div>
 

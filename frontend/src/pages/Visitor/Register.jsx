@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import api from "../services/api";
+import api from "../../services/api";
 
 function Register() {
 
@@ -10,6 +10,7 @@ function Register() {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
     password: ""
   });
 
@@ -42,13 +43,12 @@ function Register() {
   };
 
   return (
-    <div>
-
-      <h1>Create Account</h1>
+    <div className="auth-page">
+      <div className="auth-heading"><span className="eyebrow">Join PromptVault</span><h1>Create your account</h1><p>Save the prompts you love and share your own.</p></div>
 
       {error && <p>{error}</p>}
 
-      <form onSubmit={handleSubmit}>
+      <form className="auth-form" onSubmit={handleSubmit}>
 
         <input
           type="text"
@@ -69,6 +69,14 @@ function Register() {
         />
 
         <input
+          type="tel"
+          name="phone"
+          placeholder="Phone (optional)"
+          value={form.phone}
+          onChange={handleChange}
+        />
+
+        <input
           type="password"
           name="password"
           placeholder="Enter Password"
@@ -84,7 +92,7 @@ function Register() {
 
       </form>
 
-      <p>
+      <p className="auth-switch">
         Already have an account?
         <Link to="/login"> Login</Link>
       </p>

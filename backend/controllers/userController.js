@@ -17,11 +17,16 @@ const getProfile = asyncHandler(async (req, res) => {
 // UPDATE PROFILE
 const updateProfile = asyncHandler(async (req, res) => {
 
-    const { name, phone, password } = req.body;
+    const { name, email, phone, password } = req.body;
 
     const user = await User.findById(req.user._id);
 
     if (name) user.name = name;
+    if (email && email.toLowerCase() !== user.email) {
+        const emailInUse = await User.exists({ email: email.toLowerCase(), _id: { $ne: user._id } });
+        if (emailInUse) return res.status(409).json({ message: "Email is already in use" });
+        user.email = email.toLowerCase();
+    }
     if (phone !== undefined) user.phone = phone;
 
     if (req.file) {

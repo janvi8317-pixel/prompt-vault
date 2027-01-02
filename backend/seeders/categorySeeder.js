@@ -1,8 +1,8 @@
 
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") });
 
 const mongoose = require("mongoose");
-const connectDB = require("../Config/db");
+const connectDB = require("../config/db");
 const Category = require("../models/Category");
 
 const categorySeeder = async () => {
@@ -15,32 +15,32 @@ const categorySeeder = async () => {
             {
                 categoryName: "Programming",
                 description: "Programming related prompts",
-                image: "programming.jpg",
-                status: "Active"
+                image: "",
+                status: "active"
             },
             {
                 categoryName: "Web Development",
                 description: "Website development prompts",
-                image: "web-development.jpg",
-                status: "Active"
+                image: "",
+                status: "active"
             },
             {
                 categoryName: "Graphic Design",
                 description: "Graphic design related prompts",
-                image: "graphic-design.jpg",
-                status: "Active"
+                image: "",
+                status: "active"
             },
             {
                 categoryName: "Digital Marketing",
                 description: "Digital marketing related prompts",
-                image: "digital-marketing.jpg",
-                status: "Active"
+                image: "",
+                status: "active"
             },
             {
                 categoryName: "Education",
                 description: "Educational related prompts",
-                image: "education.jpg",
-                status: "Inactive"
+                image: "",
+                status: "inactive"
             }
         ]);
 

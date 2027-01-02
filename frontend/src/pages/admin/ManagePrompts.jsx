@@ -9,8 +9,8 @@ function ManagePrompts() {
   useEffect(() => {
     const getPrompts = async () => {
       try {
-        const data = await api("/admin/prompts");
-        setPrompts(data.prompts || []);
+        const response = await api("/prompts/admin/all");
+        setPrompts(response.data.data || []);
       } catch (error) {
         alert(error.message);
       }

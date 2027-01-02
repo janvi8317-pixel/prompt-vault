@@ -1,4 +1,6 @@
 const Prompt = require("../models/Prompt");
+const Favorite = require("../models/Favorite");
+const Comment = require("../models/Comment");
 const asyncHandler = require("../utils/asyncHandler");
 
 // ADD PROMPT
@@ -12,6 +14,10 @@ const addPrompt = asyncHandler(async (req, res) => {
         tags,
         visibility
     } = req.body;
+
+    if (!title || !description || !promptText || !categoryId) {
+        return res.status(400).json({ message: "Title, description, prompt text, and category are required" });
+    }
 
     const prompt = await Prompt.create({
         userId: req.user._id,
@@ -34,8 +40,8 @@ const addPrompt = asyncHandler(async (req, res) => {
 const getPublicPrompts = asyncHandler(async (req, res) => {
 
     const prompts = await Prompt.find({
-        visibility: "public",
-        status: "active"
+        visibility: { $in: ["public", "Public"] },
+        status: { $in: ["active", "Active"] }
     })
         .populate("userId", "name")
         .populate("categoryId", "categoryName")
@@ -65,12 +71,12 @@ const getPromptById = asyncHandler(async (req, res) => {
 
     const isAdmin = req.user?.role === "admin";
 
-    const isOwner = req.user &&
+    const isOwner = req.user && prompt.userId &&
         prompt.userId._id.toString() === req.user._id.toString();
 
     if (
-        prompt.status !== "active" ||
-        (prompt.visibility === "private" && !isAdmin && !isOwner)
+        !["active", "Active"].includes(prompt.status) ||
+        (["private", "Private"].includes(prompt.visibility) && !isAdmin && !isOwner)
     ) {
         return res.status(404).json({
             message: "Prompt not found"
@@ -138,6 +144,7 @@ const updatePrompt = asyncHandler(async (req, res) => {
         }
     });
 
+    prompt.updatedAt = new Date();
     await prompt.save();
 
     res.json({
@@ -167,7 +174,11 @@ const deletePrompt = asyncHandler(async (req, res) => {
         });
     }
 
-    await prompt.deleteOne();
+    await Promise.all([
+        prompt.deleteOne(),
+        Favorite.deleteMany({ promptId: prompt._id }),
+        Comment.deleteMany({ promptId: prompt._id })
+    ]);
 
     res.json({
         success: true,
@@ -178,11 +189,12 @@ const deletePrompt = asyncHandler(async (req, res) => {
 // SEARCH PROMPTS
 const searchPrompts = asyncHandler(async (req, res) => {
 
-    const keyword = req.query.keyword || "";
+    const keyword = String(req.query.keyword || req.query.search || "").slice(0, 100)
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
     const searchFilter = {
-        visibility: "public",
-        status: "active",
+        visibility: { $in: ["public", "Public"] },
+        status: { $in: ["active", "Active"] },
         $or: [
             { title: { $regex: keyword, $options: "i" } },
             { description: { $regex: keyword, $options: "i" } },

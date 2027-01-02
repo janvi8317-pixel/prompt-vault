@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../../services/api";
+import api from "../../../services/api";
 
 function ViewTags() {
   const [tags, setTags] = useState([]);
@@ -10,9 +10,8 @@ function ViewTags() {
 
   const fetchTags = async () => {
     try {
-      const data = await api("/tags");
-
-      setTags(data.tags || []);
+      const response = await api("/tags");
+      setTags(response.data.data || []);
 
     } catch (error) {
       setMessage(error.message || "Unable to load tags");
@@ -76,7 +75,7 @@ function ViewTags() {
             {tags.map((tag, index) => (
               <tr key={tag._id}>
                 <td>{index + 1}</td>
-                <td>{tag.name}</td>
+                <td>{tag.tagName}</td>
                 <td>{tag.description || "No description"}</td>
 
                 <td>

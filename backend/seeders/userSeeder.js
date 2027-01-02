@@ -1,10 +1,11 @@
 
 
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 const dotenv = require("dotenv");
 const User = require("../models/User.js");
 
-dotenv.config();
+dotenv.config({ path: require("path").join(__dirname, "..", ".env") });
 
 const users = [
     {
@@ -43,7 +44,11 @@ const seedUsers = async () => {
         console.log("MongoDB Connected!");
 
         await User.deleteMany({});
-        await User.insertMany(users);
+        const seededUsers = await Promise.all(users.map(async (user) => ({
+            ...user,
+            password: await bcrypt.hash(user.password, 12)
+        })));
+        await User.insertMany(seededUsers);
 
         console.log("Users inserted successfully!");
 

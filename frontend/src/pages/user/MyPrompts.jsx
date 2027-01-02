@@ -10,8 +10,8 @@ function MyPrompts() {
   useEffect(() => {
     const getMyPrompts = async () => {
       try {
-        const data = await api("/prompts/my-prompts");
-        setPrompts(data.prompts || []);
+        const response = await api("/prompts/my-prompts");
+        setPrompts(response.data.data || []);
       } catch (error) {
         console.log(error.message);
       }

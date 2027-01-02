@@ -9,8 +9,8 @@ function ManageUsers() {
   useEffect(() => {
     const getUsers = async () => {
       try {
-        const data = await api("/admin/users");
-        setUsers(data.users || []);
+        const response = await api("/admin/users");
+        setUsers(response.data.data || []);
       } catch (error) {
         alert(error.message);
       }
@@ -35,6 +35,19 @@ function ManageUsers() {
     }
   };
 
+  const toggleStatus = async (user) => {
+    const status = user.status === "active" ? "inactive" : "active";
+    try {
+      await api(`/admin/users/${user._id}/status`, {
+        method: "PUT",
+        data: { status }
+      });
+      setUsers((current) => current.map((item) => item._id === user._id ? { ...item, status } : item));
+    } catch (error) {
+      alert(error.response?.data?.message || "Unable to update user status");
+    }
+  };
+
   return (
     <div>
 
@@ -48,6 +61,10 @@ function ManageUsers() {
           <p>{user.email}</p>
 
           <p>Role: {user.role}</p>
+          <p>Status: {user.status}</p>
+          <button type="button" onClick={() => toggleStatus(user)}>
+            {user.status === "active" ? "Deactivate" : "Activate"}
+          </button>
 
           <button onClick={() => deleteUser(user._id)}>
             Delete User

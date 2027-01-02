@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../../services/api";
+import api from "../../../services/api";
 
 function ViewCategories() {
   const [categories, setCategories] = useState([]);
@@ -10,9 +10,8 @@ function ViewCategories() {
 
   const fetchCategories = async () => {
     try {
-      const data = await api("/categories");
-
-      setCategories(data.categories || []);
+      const response = await api("/categories");
+      setCategories(response.data.data || []);
 
     } catch (error) {
       setMessage(error.message || "Unable to load categories");
@@ -89,9 +88,9 @@ function ViewCategories() {
                       src={
                         category.image.startsWith("http")
                           ? category.image
-                          : `http://localhost:5000${category.image}`
+                          : `${import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:5000"}${category.image}`
                       }
-                      alt={category.name}
+                      alt={category.categoryName}
                       width="60"
                       height="60"
                     />
@@ -100,7 +99,7 @@ function ViewCategories() {
                   )}
                 </td>
 
-                <td>{category.name}</td>
+                <td>{category.categoryName}</td>
 
                 <td>
                   {category.description || "No description"}

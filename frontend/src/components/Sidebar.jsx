@@ -17,7 +17,6 @@ function Sidebar({ role }) {
           <Link to="/admin/categories">Categories</Link>
           <Link to="/admin/tags">Tags</Link>
           <Link to="/admin/messages">Messages</Link>
-          <Link to="/admin/reports">Reports</Link>
           <Link to="/admin/profile">Profile</Link>
         </>
       ) : (

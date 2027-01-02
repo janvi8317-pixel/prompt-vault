@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../services/api";
+import api from "../../../services/api";
 
 function AddCategories() {
   const navigate = useNavigate();
@@ -15,16 +15,16 @@ function AddCategories() {
     e.preventDefault();
 
     try {
-      const data = await api("/categories", {
+      const response = await api("/categories", {
         method: "POST",
         body: JSON.stringify({
-          name,
+          categoryName: name,
           description,
           image
         })
       });
 
-      setMessage(data.message || "Category added successfully!");
+      setMessage(response.data.message || "Category added successfully!");
 
       setTimeout(() => {
         navigate("/admin/categories");
@@ -58,6 +58,7 @@ function AddCategories() {
             placeholder="Enter category description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            required
           />
         </div>
 

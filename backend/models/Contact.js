@@ -24,8 +24,8 @@ const contactSchema = new mongoose.Schema({
 
     status: {
         type: String,
-        enum: ["Pending", "Replied", "Closed"],
-        default: "Pending"
+        enum: ["pending", "replied", "closed", "Pending", "Replied", "Closed"],
+        default: "pending"
     },
 
     reply: {

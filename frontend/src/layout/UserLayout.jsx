@@ -1,14 +1,14 @@
 
 import React from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
 
 function UserLayout() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-
+    logout();
     navigate("/login");
   };
 

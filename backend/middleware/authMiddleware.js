@@ -34,4 +34,16 @@ const protect = asyncHandler(async (req, res, next) => {
     next();
 });
 
-module.exports = { protect };
+const optionalAuth = asyncHandler(async (req, res, next) => {
+    const header = req.headers.authorization || "";
+    if (!header.startsWith("Bearer ")) return next();
+    try {
+        const decoded = jwt.verify(header.slice(7), process.env.JWT_SECRET);
+        req.user = await User.findById(decoded.id).select("-password");
+    } catch {
+        req.user = null;
+    }
+    next();
+});
+
+module.exports = { protect, optionalAuth };

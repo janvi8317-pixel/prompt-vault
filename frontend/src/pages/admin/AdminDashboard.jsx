@@ -1,51 +1,41 @@
-
-import React, { useState } from "react";
-import PromptCard from "../../components/PromptCard";
+import React, { useEffect, useState } from "react";
 import api from "../../services/api";
 
-function SearchPrompts() {
+const emptyStats = {
+  totalUsers: 0,
+  totalPrompts: 0,
+  totalCategories: 0,
+  totalTags: 0,
+  pendingContacts: 0,
+};
 
-  const [search, setSearch] = useState("");
-  const [prompts, setPrompts] = useState([]);
+function AdminDashboard() {
+  const [stats, setStats] = useState(emptyStats);
+  const [error, setError] = useState("");
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
-
-    try {
-      const data = await api(
-        `/prompts?search=${encodeURIComponent(search)}`
-      );
-
-      setPrompts(data.prompts || []);
-
-    } catch (error) {
-      alert(error.message);
-    }
-  };
+  useEffect(() => {
+    api("/admin/dashboard")
+      .then((response) => setStats(response.data.data || emptyStats))
+      .catch((err) => setError(err.response?.data?.message || "Unable to load dashboard."));
+  }, []);
 
   return (
-    <div>
-
-      <h1>Search Prompts</h1>
-
-      <form onSubmit={handleSearch}>
-
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search prompts..."
-        />
-
-        <button type="submit">Search</button>
-
-      </form>
-
-      {prompts.map((prompt) => (
-        <PromptCard key={prompt._id} prompt={prompt} />
-      ))}
-
-    </div>
+    <section>
+      <h1>Admin Dashboard</h1>
+      {error && <p role="alert">{error}</p>}
+      <div className="stat-grid">
+        {[
+          ["Users", stats.totalUsers],
+          ["Prompts", stats.totalPrompts],
+          ["Categories", stats.totalCategories],
+          ["Tags", stats.totalTags],
+          ["Pending messages", stats.pendingContacts],
+        ].map(([label, value]) => (
+          <article className="stat-card" key={label}><span>{label}</span><strong>{value}</strong></article>
+        ))}
+      </div>
+    </section>
   );
 }
 
-export default SearchPrompts;
+export default AdminDashboard;

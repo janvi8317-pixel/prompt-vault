@@ -1,8 +1,8 @@
 
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") });
 
 const mongoose = require("mongoose");
-const connectDB = require("../Config/db");
+const connectDB = require("../config/db");
 const Tag = require("../models/Tag");
 
 const tagSeeder = async () => {
@@ -15,42 +15,42 @@ const tagSeeder = async () => {
             {
                 tagName: "JavaScript",
                 description: "JavaScript programming tags",
-                status: "Active"
+                status: "active"
             },
             {
                 tagName: "React",
                 description: "React development tags",
-                status: "Active"
+                status: "active"
             },
             {
                 tagName: "Node.js",
                 description: "Node.js backend development tags",
-                status: "Active"
+                status: "active"
             },
             {
                 tagName: "MongoDB",
                 description: "MongoDB database related tags",
-                status: "Active"
+                status: "active"
             },
             {
                 tagName: "HTML",
                 description: "HTML web designing tags",
-                status: "Active"
+                status: "active"
             },
             {
                 tagName: "CSS",
                 description: "CSS styling related tags",
-                status: "Active"
+                status: "active"
             },
             {
                 tagName: "Python",
                 description: "Python programming tags",
-                status: "Active"
+                status: "active"
             },
             {
                 tagName: "AI",
                 description: "Artificial Intelligence related tags",
-                status: "Inactive"
+                status: "inactive"
             }
         ]);
 

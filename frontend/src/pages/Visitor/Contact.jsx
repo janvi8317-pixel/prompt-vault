@@ -1,9 +1,8 @@
 
 import React, { useState } from "react";
-import api from "../services/api";
+import api from "../../services/api";
 
 function Contact() {
-
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -12,6 +11,7 @@ function Contact() {
   });
 
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const handleChange = (e) => {
     setForm({
@@ -23,14 +23,12 @@ function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setSuccess("");
 
     try {
-      await api("/contact", {
-        method: "POST",
-        body: JSON.stringify(form)
-      });
+      await api.post("/contacts", form);
 
-      alert("Message Sent Successfully!");
+      setSuccess("Message sent successfully!");
 
       setForm({
         name: "",
@@ -38,23 +36,21 @@ function Contact() {
         subject: "",
         message: ""
       });
-
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.response?.data?.message || "Unable to send message."
+      );
     }
   };
 
   return (
-    <div>
+    <div className="contact-page">
+      <div className="page-heading"><span className="eyebrow">We’re here to help</span><h1>Get in touch</h1><p>Send a note and we’ll get back to you as soon as we can.</p></div>
 
-      <h1>Contact Us</h1>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {success && <p className="form-success" role="status">{success}</p>}
 
-      <p>Have any questions? Contact us.</p>
-
-      {error && <p>{error}</p>}
-
-      <form onSubmit={handleSubmit}>
-
+      <form className="contact-form" onSubmit={handleSubmit}>
         <input
           name="name"
           placeholder="Your Name"
@@ -88,12 +84,8 @@ function Contact() {
           required
         />
 
-        <button type="submit">
-          Send Message
-        </button>
-
+        <button type="submit">Send Message</button>
       </form>
-
     </div>
   );
 }
